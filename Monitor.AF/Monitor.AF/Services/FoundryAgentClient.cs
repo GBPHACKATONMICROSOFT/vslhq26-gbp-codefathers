@@ -31,8 +31,16 @@ public sealed class FoundryAgentClient : IFoundryAgentClient
         var agentVersion = configuration["Foundry:AgentVersion"]
             ?? configuration["FOUNDRY_AGENT_VERSION"]
             ?? "2";
-       
-        AIProjectClient projectClient = new(endpoint: new Uri(endpoint), tokenProvider: new DefaultAzureCredential());
+
+        var tenantId = Environment.GetEnvironmentVariable("AZURE_TENANT_ID");
+
+        var credential = new DefaultAzureCredential(
+            new DefaultAzureCredentialOptions
+            {
+                VisualStudioTenantId = tenantId
+            });
+
+        AIProjectClient projectClient = new(endpoint: new Uri(endpoint), tokenProvider: credential);
         AgentReference agentReference = new(name: agentName, version: agentVersion);
 
         _responsesClient = projectClient.GetProjectOpenAIClient().GetProjectResponsesClientForAgent(agentReference);
