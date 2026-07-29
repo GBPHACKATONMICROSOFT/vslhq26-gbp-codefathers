@@ -1,6 +1,10 @@
-var builder = WebApplication.CreateBuilder(args);
-var app = builder.Build();
+using ModelContextProtocol.Server;
 
-app.MapGet("/", () => "Hello World!");
+var builder = Host.CreateApplicationBuilder(args);
 
-app.Run();
+builder.Services
+    .AddMcpServer()
+    .WithStdioServerTransport()
+    .WithToolsFromAssembly();
+
+await builder.Build().RunAsync();
