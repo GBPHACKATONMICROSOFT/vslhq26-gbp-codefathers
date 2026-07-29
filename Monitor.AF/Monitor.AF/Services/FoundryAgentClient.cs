@@ -1,9 +1,9 @@
-using Azure.AI.Extensions.OpenAI;
 using Azure.AI.Projects;
 using Azure.AI.Projects.Agents;
+using Azure.AI.Extensions.OpenAI;
 using Azure.Identity;
-using Microsoft.Extensions.Configuration;
 using OpenAI.Responses;
+using Microsoft.Extensions.Configuration;
 
 namespace Monitor.AF.Services;
 
@@ -31,11 +31,11 @@ public sealed class FoundryAgentClient : IFoundryAgentClient
         var agentVersion = configuration["Foundry:AgentVersion"]
             ?? configuration["FOUNDRY_AGENT_VERSION"]
             ?? "2";
+       
+        AIProjectClient projectClient = new(endpoint: new Uri(endpoint), tokenProvider: new DefaultAzureCredential());
+        AgentReference agentReference = new(name: agentName, version: agentVersion);
 
-        var projectClient = new AIProjectClient(new Uri(endpoint), new DefaultAzureCredential());
-        var agentReference = new AgentReference(agentName, agentVersion);
-
-        _responsesClient = projectClient.ProjectOpenAIClient.GetProjectResponsesClientForAgent(agentReference);
+        _responsesClient = projectClient.GetProjectOpenAIClient().GetProjectResponsesClientForAgent(agentReference);
     }
 
     public Task<string> AskAsync(string prompt, CancellationToken cancellationToken = default)
