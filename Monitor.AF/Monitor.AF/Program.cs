@@ -4,7 +4,7 @@ using Microsoft.Azure.Functions.Worker.Builder;
 using Microsoft.Azure.Functions.Worker.OpenTelemetry;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
-using OpenTelemetry;
+using Monitor.AF.Services;
 
 var builder = FunctionsApplication.CreateBuilder(args);
 
@@ -17,4 +17,8 @@ if (!string.IsNullOrEmpty(Environment.GetEnvironmentVariable("APPLICATIONINSIGHT
         .UseAzureMonitorExporter();
 }
 
+builder.Services.AddSingleton<IFoundryAgentClient, FoundryAgentClient>();
+
 builder.Build().Run();
+
+
