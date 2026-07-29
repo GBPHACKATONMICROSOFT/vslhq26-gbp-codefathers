@@ -1,0 +1,10 @@
+{
+    "IsEncrypted": false,
+    "Values": {
+        "AzureWebJobsStorage": "UseDevelopmentStorage=true",
+        "FUNCTIONS_WORKER_RUNTIME": "dotnet-isolated",
+        "FOUNDRY_PROJECT_ENDPOINT": "https://conferenceaifoundry.services.ai.azure.com/api/projects/conference-project",
+        "FOUNDRY_AGENT_NAME": "CFCriticalErrorHandling",
+        "FOUNDRY_AGENT_VERSION": "2"
+    }
+}
