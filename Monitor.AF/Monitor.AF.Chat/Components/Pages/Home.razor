@@ -1,0 +1,144 @@
+@page "/"
+@using Monitor.AF.Chat.Models
+@using Monitor.AF.Chat.Services
+@inject IAgentChatService Agent
+
+<PageTitle>Incident Assistant</PageTitle>
+
+<div class="chat-shell">
+    <header class="incident-header">
+        <div>
+            <div class="eyebrow">ACTIVE INCIDENT</div>
+            <h1>Payment API latency</h1>
+            <div class="incident-meta">
+                <span class="severity"><i></i> SEV 2</span>
+                <span>INC-2048</span>
+                <span>Opened 18 min ago</span>
+            </div>
+        </div>
+        <div class="agent-status"><i></i> Agent online</div>
+    </header>
+
+    <div class="workspace">
+        <aside class="context-panel">
+            <section>
+                <div class="section-label">SYSTEM</div>
+                <div class="system-name"><span class="system-icon">P</span><div><strong>payments-api</strong><small>Production · Central US</small></div></div>
+            </section>
+            <section>
+                <div class="section-label">CURRENT SIGNALS</div>
+                <div class="metric"><span>P95 latency</span><strong class="bad">2.8s</strong></div>
+                <div class="metric"><span>Error rate</span><strong class="warn">4.7%</strong></div>
+                <div class="metric"><span>CPU</span><strong>86%</strong></div>
+            </section>
+            <section>
+                <div class="section-label">AGENT ACCESS</div>
+                <div class="access-item"><i class="ok">✓</i> Read telemetry</div>
+                <div class="access-item"><i class="ok">✓</i> Diagnose services</div>
+                <div class="access-item"><i class="approval">!</i> Changes need approval</div>
+            </section>
+            <section class="timeline">
+                <div class="section-label">TIMELINE</div>
+                <div><time>10:42</time><span>Alert triggered</span></div>
+                <div><time>10:44</time><span>Agent investigation started</span></div>
+                <div><time>10:48</time><span>Probable cause identified</span></div>
+            </section>
+        </aside>
+
+        <main class="chat-panel">
+            <div class="chat-title"><div><strong>Resolution workspace</strong><span>Collaborate with the incident agent</span></div><button class="icon-button" title="More options">•••</button></div>
+
+            <div class="messages" aria-live="polite">
+                @foreach (var message in messages)
+                {
+                    <article class="message @(message.Role == ChatRole.User ? "user-message" : "agent-message")">
+                        <div class="avatar">@(message.Role == ChatRole.User ? "JD" : "✦")</div>
+                        <div class="message-content">
+                            <div class="message-author"><strong>@(message.Role == ChatRole.User ? "You" : "Monitor Agent")</strong><time>@message.CreatedAt.ToString("h:mm tt")</time></div>
+                            <p>@message.Content</p>
+                        </div>
+                    </article>
+                }
+
+                @if (proposal is not null)
+                {
+                    <section class="proposal-card">
+                        <div class="proposal-heading"><span class="proposal-icon">↗</span><div><small>PROPOSED REMEDIATION</small><strong>@proposal.Title</strong></div><span class="confidence">@proposal.Confidence% confidence</span></div>
+                        <p>@proposal.Summary</p>
+                        <div class="change-list">
+                            @foreach (var step in proposal.Steps)
+                            {
+                                <div><span>✓</span>@step</div>
+                            }
+                        </div>
+                        <div class="impact"><strong>Expected impact</strong><span>@proposal.ExpectedImpact</span></div>
+                        @if (!proposalHandled)
+                        {
+                            <div class="proposal-actions">
+                                <button class="approve-button" @onclick="ApproveAsync" disabled="@isBusy">Approve &amp; execute</button>
+                                <button class="secondary-button" @onclick="RejectAsync" disabled="@isBusy">Reject</button>
+                                <span>Requires your confirmation</span>
+                            </div>
+                        }
+                    </section>
+                }
+
+                @if (isBusy)
+                {
+                    <div class="thinking"><span></span><span></span><span></span> Agent is working</div>
+                }
+            </div>
+
+            <div class="composer">
+                <textarea @bind="draft" @bind:event="oninput" placeholder="Ask the agent about this incident…" rows="2" disabled="@isBusy"></textarea>
+                <div class="composer-footer"><span>Agent actions requiring changes will ask for approval</span><button @onclick="SendAsync" disabled="@(isBusy || string.IsNullOrWhiteSpace(draft))" aria-label="Send message">↑</button></div>
+            </div>
+        </main>
+    </div>
+</div>
+
+@code {
+    private readonly List<ChatMessage> messages =
+    [
+        new(ChatRole.Agent, "I found a likely cause. The payment API has exhausted its database connection pool after the 10:35 deployment. I can apply a safe mitigation now and then verify recovery.", DateTimeOffset.Now.AddMinutes(-4))
+    ];
+    private RemediationProposal? proposal = RemediationProposal.Demo;
+    private string draft = string.Empty;
+    private bool isBusy;
+    private bool proposalHandled;
+
+    private async Task SendAsync()
+    {
+        var text = draft.Trim();
+        if (text.Length == 0 || isBusy) return;
+        messages.Add(new(ChatRole.User, text, DateTimeOffset.Now));
+        draft = string.Empty;
+        isBusy = true;
+        try
+        {
+            var response = await Agent.SendAsync(messages, CancellationToken.None);
+            messages.Add(response.Message);
+            proposal = response.Proposal ?? proposal;
+        }
+        finally { isBusy = false; }
+    }
+
+    private async Task ApproveAsync()
+    {
+        if (proposal is null) return;
+        isBusy = true;
+        try
+        {
+            messages.Add(await Agent.ApproveAsync(proposal.Id, CancellationToken.None));
+            proposalHandled = true;
+        }
+        finally { isBusy = false; }
+    }
+
+    private Task RejectAsync()
+    {
+        proposalHandled = true;
+        messages.Add(new(ChatRole.Agent, "Understood. I won’t make the proposed change. We can inspect alternatives or escalate to the service owner.", DateTimeOffset.Now));
+        return Task.CompletedTask;
+    }
+}
