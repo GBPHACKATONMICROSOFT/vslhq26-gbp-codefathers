@@ -1,99 +1,70 @@
-# MCP Server
+# MCP Email Server
 
-This README was created using the C# MCP server project template.
-It demonstrates how you can easily create an MCP server using C# and publish it as a NuGet package.
+An HTTP MCP server that exposes a `send_email` tool and runs in Azure Container Apps.
 
-The MCP server is built as a self-contained application and does not require the .NET runtime to be installed on the target machine.
-However, since it is self-contained, it must be built for each target platform separately.
-By default, the template is configured to build for:
-* `win-x64`
-* `win-arm64`
-* `osx-arm64`
-* `linux-x64`
-* `linux-arm64`
-* `linux-musl-x64`
+## MCP endpoint
 
-If your users require more platforms to be supported, update the list of runtime identifiers in the project's `<RuntimeIdentifiers />` element.
+- Health check: `GET /health`
+- MCP transport: `/mcp`
 
-See [aka.ms/nuget/mcp/guide](https://aka.ms/nuget/mcp/guide) for the full guide.
+The `send_email` tool accepts:
 
-Please note that this template is currently in an early preview stage. If you have feedback, please take a [brief survey](http://aka.ms/dotnet-mcp-template-survey).
+- `to`: one recipient email address
+- `subject`: plain-text subject, up to 200 characters
+- `body`: plain-text or HTML content, up to 20,000 characters
+- `isHtml`: optional; defaults to `false`
 
-## Checklist before publishing to NuGet.org
+## Configuration
 
-- Test the MCP server locally using the steps below.
-- Update the package metadata in the .csproj file, in particular the `<PackageId>`.
-- Update `.mcp/server.json` to declare your MCP server's inputs.
-  - See [configuring inputs](https://aka.ms/nuget/mcp/guide/configuring-inputs) for more details.
-- Pack the project using `dotnet pack`.
+Configure these environment variables on the container app. Store credentials as
+Azure Container Apps secrets and reference them from environment variables; do not
+put credentials in source control or a publish profile.
 
-The `bin/Release` directory will contain the package file (.nupkg), which can be [published to NuGet.org](https://learn.microsoft.com/nuget/nuget-org/publish-a-package).
+| Variable | Required | Default | Purpose |
+| --- | --- | --- | --- |
+| `SMTP_HOST` | Yes | - | SMTP server hostname |
+| `SMTP_FROM` | Yes | - | Verified sender address |
+| `SMTP_PORT` | No | `587` | SMTP port |
+| `SMTP_ENABLE_SSL` | No | `true` | Enable TLS |
+| `SMTP_USER` | Provider-dependent | - | SMTP username |
+| `SMTP_PASSWORD` | Provider-dependent | - | SMTP password or API key |
 
-## Developing locally
+Example Azure CLI configuration (replace placeholders; avoid placing a real secret
+in shell history for production):
 
-To test this MCP server from source code (locally) without using a built MCP server package, you can configure your IDE to run the project directly using `dotnet run`.
+```powershell
+az containerapp secret set `
+  --name email-mcp-server `
+  --resource-group ConferenceResourceGroup `
+  --secrets smtp-password="<smtp-password>"
 
-```json
-{
-  "servers": {
-    "MCP.EmailServer": {
-      "type": "stdio",
-      "command": "dotnet",
-      "args": [
-        "run",
-        "--project",
-        "<PATH TO PROJECT DIRECTORY>"
-      ]
-    }
-  }
-}
+az containerapp update `
+  --name email-mcp-server `
+  --resource-group ConferenceResourceGroup `
+  --set-env-vars `
+    SMTP_HOST="<smtp-host>" `
+    SMTP_PORT="587" `
+    SMTP_ENABLE_SSL="true" `
+    SMTP_FROM="<verified-sender>" `
+    SMTP_USER="<smtp-user>" `
+    SMTP_PASSWORD="secretref:smtp-password"
 ```
 
-Refer to the VS Code or Visual Studio documentation for more information on configuring and using MCP servers:
+## Local run
 
-- [Use MCP servers in VS Code (Preview)](https://code.visualstudio.com/docs/copilot/chat/mcp-servers)
-- [Use MCP servers in Visual Studio (Preview)](https://learn.microsoft.com/visualstudio/ide/mcp-servers)
+Set the configuration variables, then run:
 
-## Testing the MCP Server
-
-Once configured, you can ask Copilot Chat for a random number, for example, `Give me 3 random numbers`. It should prompt you to use the `get_random_number` tool on the `MCP.EmailServer` MCP server and show you the results.
-
-## Publishing to NuGet.org
-
-1. Run `dotnet pack -c Release` to create the NuGet package
-2. Publish to NuGet.org with `dotnet nuget push bin/Release/*.nupkg --api-key <your-api-key> --source https://api.nuget.org/v3/index.json`
-
-## Using the MCP Server from NuGet.org
-
-Once the MCP server package is published to NuGet.org, you can configure it in your preferred IDE. Both VS Code and Visual Studio use the `dnx` command to download and install the MCP server package from NuGet.org.
-
-- **VS Code**: Create a `<WORKSPACE DIRECTORY>/.vscode/mcp.json` file
-- **Visual Studio**: Create a `<SOLUTION DIRECTORY>\.mcp.json` file
-
-For both VS Code and Visual Studio, the configuration file uses the following server definition:
-
-```json
-{
-  "servers": {
-    "MCP.EmailServer": {
-      "type": "stdio",
-      "command": "dnx",
-      "args": [
-        "<your package ID here>",
-        "--version",
-        "<your package version here>",
-        "--yes"
-      ]
-    }
-  }
-}
+```powershell
+dotnet run
 ```
 
-## More information
+The server listens on the ASP.NET Core URL configured by the environment. The
+Docker image configures port `8080`.
 
-.NET MCP servers use the [ModelContextProtocol](https://www.nuget.org/packages/ModelContextProtocol) C# SDK. For more information about MCP:
+## Build the container
 
-- [Official Documentation](https://modelcontextprotocol.io/)
-- [Protocol Specification](https://spec.modelcontextprotocol.io/)
-- [GitHub Organization](https://github.com/modelcontextprotocol)
-- [MCP C# SDK](https://modelcontextprotocol.github.io/csharp-sdk)
+From this directory:
+
+```powershell
+docker build -t mcp-email-server .
+```
