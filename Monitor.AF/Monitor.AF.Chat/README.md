@@ -9,7 +9,7 @@ Blazor Interactive Server UI for human collaboration during incident remediation
 - Remediation proposal with explicit approve/reject controls
 - Responsive layout
 - `IAgentChatService` boundary for connecting an Azure agent
-- Demo agent implementation so the workflow can be exercised immediately
+ - `IAgentChatService` boundary for connecting an Azure agent
 - Container definition for Azure Container Apps
 
 ## Add it to the existing repository
@@ -36,10 +36,10 @@ dotnet run --project Monitor.AF.Chat\Monitor.AF.Chat.csproj
 ## Connect the real agent
 
 Create an implementation of `IAgentChatService` that calls the chosen Azure agent
-SDK/API, then replace this registration in `Program.cs`:
+SDK/API. Register your implementation in `Program.cs`, for example:
 
 ```csharp
-builder.Services.AddScoped<IAgentChatService, DemoAgentChatService>();
+builder.Services.AddScoped<IAgentChatService, MyAgentChatService>();
 ```
 
 Keep credentials server-side through Azure Container Apps secrets or managed

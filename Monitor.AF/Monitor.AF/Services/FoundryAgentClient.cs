@@ -34,7 +34,7 @@ public sealed class FoundryAgentClient : IFoundryAgentClient
 
         var tenantId = Environment.GetEnvironmentVariable("AZURE_TENANT_ID");
 
-        var credential = new DefaultAzureCredential(
+            var credential = new DefaultAzureCredential(
             new DefaultAzureCredentialOptions
             {
                 VisualStudioTenantId = tenantId

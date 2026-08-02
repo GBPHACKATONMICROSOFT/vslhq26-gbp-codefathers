@@ -9,9 +9,9 @@
     <header class="incident-header">
         <div>
             <div class="eyebrow">ACTIVE INCIDENT</div>
-            <h1>Payment API latency</h1>
+            <h1>P1 Jira - Alpha High CPU and Memory usage</h1>
             <div class="incident-meta">
-                <span class="severity"><i></i> SEV 2</span>
+                <span class="severity"><i></i> SEV 1</span>
                 <span>INC-2048</span>
                 <span>Opened 18 min ago</span>
             </div>
@@ -29,7 +29,7 @@
                 <div class="section-label">CURRENT SIGNALS</div>
                 <div class="metric"><span>P95 latency</span><strong class="bad">2.8s</strong></div>
                 <div class="metric"><span>Error rate</span><strong class="warn">4.7%</strong></div>
-                <div class="metric"><span>CPU</span><strong>86%</strong></div>
+                <div class="metric"><span>CPU</span><strong class="bad">86%</strong></div>
             </section>
             <section>
                 <div class="section-label">AGENT ACCESS</div>
@@ -85,7 +85,13 @@
 
                 @if (isBusy)
                 {
-                    <div class="thinking"><span></span><span></span><span></span> Agent is working</div>
+                    <article class="message agent-message message-typing">
+                        <div class="avatar">✦</div>
+                        <div class="message-content">
+                            <div class="message-author"><strong>Monitor Agent</strong><time>@DateTimeOffset.Now.ToString("h:mm tt")</time></div>
+                            <p class="typing-dots"><span></span><span></span><span></span></p>
+                        </div>
+                    </article>
                 }
             </div>
 
@@ -98,11 +104,8 @@
 </div>
 
 @code {
-    private readonly List<ChatMessage> messages =
-    [
-        new(ChatRole.Agent, "I found a likely cause. The payment API has exhausted its database connection pool after the 10:35 deployment. I can apply a safe mitigation now and then verify recovery.", DateTimeOffset.Now.AddMinutes(-4))
-    ];
-    private RemediationProposal? proposal = RemediationProposal.Demo;
+    private readonly List<ChatMessage> messages = new();
+    private RemediationProposal? proposal = null;
     private string draft = string.Empty;
     private bool isBusy;
     private bool proposalHandled;

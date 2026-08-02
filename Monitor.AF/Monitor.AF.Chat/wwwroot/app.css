@@ -18,3 +18,10 @@ button { cursor:pointer; }
 .composer{margin:0 clamp(28px,7vw,92px) 22px;border:1px solid #cdd4d1;border-radius:10px;background:#fff;box-shadow:0 5px 20px rgba(25,40,36,.07);overflow:hidden}.composer textarea{width:100%;resize:none;border:0;outline:0;padding:14px 15px 4px;font-size:12px}.composer-footer{display:flex;align-items:center;justify-content:space-between;padding:5px 9px 9px 15px}.composer-footer span{font-size:9px;color:#949b99}.composer-footer button{width:31px;height:31px;border:0;border-radius:7px;background:var(--green);color:#fff;font-size:18px}.composer-footer button:disabled,.proposal-actions button:disabled{opacity:.45;cursor:not-allowed}
 #blazor-error-ui{display:none;position:fixed;bottom:0;width:100%;padding:12px;background:#fff1c7;z-index:1000}
 @media(max-width:850px){.app-bar nav,.user-menu div{display:none}.incident-header{padding:20px}.workspace{grid-template-columns:1fr}.context-panel{display:none}.chat-panel{max-height:calc(100vh - 184px)}.messages{padding:22px 18px}.proposal-card{margin-left:0}.composer{margin:0 18px 16px}.incident-header h1{font-size:20px}}
+
+/* Typing indicator inside agent message bubble */
+.message-typing .typing-dots{display:flex;gap:8px;align-items:center;height:20px;margin:6px 0}
+.message-typing .typing-dots span{width:7px;height:7px;border-radius:50%;background:#cfd8d4;animation:typing 1s infinite}
+.message-typing .typing-dots span:nth-child(2){animation-delay:.15s}
+.message-typing .typing-dots span:nth-child(3){animation-delay:.3s}
+@keyframes typing{50%{opacity:.25;transform:translateY(-3px)}}

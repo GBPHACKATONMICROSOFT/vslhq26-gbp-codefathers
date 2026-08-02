@@ -6,7 +6,10 @@ var builder = WebApplication.CreateBuilder(args);
 // Add services to the container.
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
-builder.Services.AddScoped<IAgentChatService, DemoAgentChatService>();
+// Use the FoundryAgentChatService to route chat to the configured Foundry agent.
+// Register the Foundry client implementation and the chat service.
+builder.Services.AddSingleton<IFoundryAgentClient, FoundryAgentClient>();
+builder.Services.AddScoped<IAgentChatService, FoundryAgentChatService>();
 
 var app = builder.Build();
 
