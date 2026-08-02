@@ -1,0 +1,9 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="Current" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup>
+    <NameOfLastUsedPublishProfile>C:\HackatonApp\vslhq26-gbp-codefathers\Monitor.AF\MCP.EmailServer\Properties\PublishProfiles\EmailMCPContainer.pubxml</NameOfLastUsedPublishProfile>
+    <DockerDefaultTargetOS>Linux</DockerDefaultTargetOS>
+    <DockerfilePath>Dockerfile</DockerfilePath>
+    <ContainerBuildContext>.</ContainerBuildContext>
+  </PropertyGroup>
+</Project>

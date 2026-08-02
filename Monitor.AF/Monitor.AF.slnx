@@ -1,5 +1,6 @@
 <Solution>
   <Project Path="MCP.EmailServer/MCP.EmailServer.csproj" Id="7b522fe3-0fd0-4574-82a1-dde34006b293" />
   <Project Path="MCP.SqlServer/MCP.SqlServer.csproj" />
+  <Project Path="Monitor.AF.Chat/Monitor.AF.Chat.csproj" />
   <Project Path="Monitor.AF/Monitor.AF.csproj" />
 </Solution>
