@@ -10,6 +10,7 @@ builder.Services.AddRazorComponents()
 // Register the Foundry client implementation and the chat service.
 builder.Services.AddSingleton<IFoundryAgentClient, FoundryAgentClient>();
 builder.Services.AddScoped<IAgentChatService, FoundryAgentChatService>();
+builder.Services.AddScoped<IAuthService, DummyAuthService>();
 
 var app = builder.Build();
 

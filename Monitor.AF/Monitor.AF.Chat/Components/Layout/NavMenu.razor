@@ -1,4 +1,8 @@
-﻿<div class="top-row ps-3 navbar navbar-dark">
+﻿@using Monitor.AF.Chat.Services
+@inject IAuthService Auth
+@inject NavigationManager Nav
+
+<div class="top-row ps-3 navbar navbar-dark">
     <div class="container-fluid">
         <a class="navbar-brand" href="">Monitor.AF.Chat</a>
     </div>
@@ -25,6 +29,25 @@
                 <span class="bi bi-list-nested-nav-menu" aria-hidden="true"></span> Weather
             </NavLink>
         </div>
+
+        <div class="nav-item px-3">
+            @if (!Auth.IsAuthenticated)
+            {
+                <NavLink class="nav-link" href="login">Sign in</NavLink>
+            }
+            else
+            {
+                <div class="nav-link">Hello, @Auth.UserName <button class="btn btn-link p-0 ms-2" @onclick="Logout">Sign out</button></div>
+            }
+        </div>
     </nav>
 </div>
+
+@code {
+    private async Task Logout()
+    {
+        await Auth.LogoutAsync();
+        Nav.NavigateTo("/login");
+    }
+}
 

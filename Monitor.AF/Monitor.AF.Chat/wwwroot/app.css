@@ -19,6 +19,19 @@ button { cursor:pointer; }
 #blazor-error-ui{display:none;position:fixed;bottom:0;width:100%;padding:12px;background:#fff1c7;z-index:1000}
 @media(max-width:850px){.app-bar nav,.user-menu div{display:none}.incident-header{padding:20px}.workspace{grid-template-columns:1fr}.context-panel{display:none}.chat-panel{max-height:calc(100vh - 184px)}.messages{padding:22px 18px}.proposal-card{margin-left:0}.composer{margin:0 18px 16px}.incident-header h1{font-size:20px}}
 
+/* Login page styles */
+.login-page{display:flex;align-items:center;justify-content:center;min-height:calc(100vh - 68px);padding:40px;background:linear-gradient(180deg,rgba(13,121,94,0.02),transparent)}
+.login-card{width:380px;background:var(--white);border:1px solid var(--line);border-radius:12px;padding:28px;box-shadow:0 12px 30px rgba(23,59,53,0.06);text-align:center}
+.login-card h2{margin:0 0 6px;font-size:20px}
+.login-card .muted{color:var(--muted);font-size:13px;margin-bottom:16px}
+.login-form{display:flex;flex-direction:column;gap:12px;margin-top:8px}
+.form-control{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:#fff;font-size:13px}
+.actions{margin-top:8px;display:flex;justify-content:center}
+.btn.primary{background:var(--green);color:#fff;border:0;padding:10px 18px;border-radius:8px;font-weight:700}
+.text-danger{color:#c0442e;margin-top:8px;font-size:13px}
+
+@media(max-width:420px){.login-card{width:92%;padding:18px}} 
+
 /* Typing indicator inside agent message bubble */
 .message-typing .typing-dots{display:flex;gap:8px;align-items:center;height:20px;margin:6px 0}
 .message-typing .typing-dots span{width:7px;height:7px;border-radius:50%;background:#cfd8d4;animation:typing 1s infinite}

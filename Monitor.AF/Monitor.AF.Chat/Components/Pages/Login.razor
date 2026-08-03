@@ -1,0 +1,55 @@
+@page "/login"
+@using Monitor.AF.Chat.Services
+@inject IAuthService Auth
+@inject NavigationManager Nav
+
+<div class="login-page">
+    <div class="login-card">
+        <h2>Sign in</h2>
+        <p class="muted">Sign in to continue to Monitor.AF</p>
+
+        <div class="login-form">
+            <input class="form-control" placeholder="Username" @bind="username" aria-label="Username" />
+            <input class="form-control" placeholder="Password" type="password" @bind="password" aria-label="Password" />
+
+            <div class="actions">
+                <button class="btn primary" @onclick="HandleLogin">Sign in</button>
+            </div>
+
+            @if (!string.IsNullOrEmpty(error))
+            {
+                <div class="text-danger">@error</div>
+            }
+        </div>
+    </div>
+</div>
+
+@code {
+    private string username = string.Empty;
+    private string password = string.Empty;
+    private string? error;
+
+    protected override void OnInitialized()
+    {
+        base.OnInitialized();
+        // If already authenticated, go to home
+        if (Auth.IsAuthenticated)
+        {
+            Nav.NavigateTo("/");
+        }
+    }
+
+    private async Task HandleLogin()
+    {
+        error = null;
+        var ok = await Auth.LoginAsync(username?.Trim() ?? string.Empty, password ?? string.Empty);
+        if (ok)
+        {
+            Nav.NavigateTo("/");
+        }
+        else
+        {
+            error = "Invalid username or password.";
+        }
+    }
+}
