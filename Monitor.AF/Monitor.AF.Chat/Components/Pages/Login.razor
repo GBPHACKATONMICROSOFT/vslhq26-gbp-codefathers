@@ -3,18 +3,24 @@
 @inject IAuthService Auth
 @inject NavigationManager Nav
 
-<div class="login-container">
-    <h2>Sign in</h2>
-    <div class="login-form">
-        <input placeholder="Username" @bind="username" />
-        <input placeholder="Password" type="password" @bind="password" />
-        <div class="actions">
-            <button @onclick="HandleLogin">Sign in</button>
+<div class="login-page">
+    <div class="login-card">
+        <h2>Sign in</h2>
+        <p class="muted">Sign in to continue to Monitor.AF</p>
+
+        <div class="login-form">
+            <input class="form-control" placeholder="Username" @bind="username" aria-label="Username" />
+            <input class="form-control" placeholder="Password" type="password" @bind="password" aria-label="Password" />
+
+            <div class="actions">
+                <button class="btn primary" @onclick="HandleLogin">Sign in</button>
+            </div>
+
+            @if (!string.IsNullOrEmpty(error))
+            {
+                <div class="text-danger">@error</div>
+            }
         </div>
-        @if (!string.IsNullOrEmpty(error))
-        {
-            <div class="text-danger">@error</div>
-        }
     </div>
 </div>
 
